@@ -1,0 +1,35 @@
+cabal-version:      3.0
+name:               adventofcode2026
+version:            0.1.0.0
+build-type:         Simple
+
+common common-settings
+    default-language: Haskell2010
+    ghc-options:      -Wall -Wcompat -Wincomplete-record-updates
+                      -Wincomplete-uni-patterns -Wmissing-export-lists
+    build-depends:    base >=4.17 && <5
+
+library
+    import:           common-settings
+    hs-source-dirs:   src
+    exposed-modules:  Days
+                    , Days.Day01
+    other-modules:    Paths_adventofcode2026
+
+    -- To add a new day, create src/Days/DayNN.hs exporting
+    --   part1 :: String -> String
+    --   part2 :: String -> String
+    -- and register it in src/Days.hs.
+
+executable adventofcode2026
+    import:           common-settings
+    hs-source-dirs:   app
+    main-is:          Main.hs
+    build-depends:    adventofcode2026
+
+test-suite adventofcode2026-test
+    import:           common-settings
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Spec.hs
+    build-depends:    adventofcode2026
