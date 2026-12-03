@@ -11,6 +11,7 @@ common common-settings
 
 library
     import:           common-settings
+    build-depends:    containers ^>=0.7
     hs-source-dirs:   src
     exposed-modules:  Days
                     , Days.Day01
