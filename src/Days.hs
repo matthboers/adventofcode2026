@@ -4,6 +4,7 @@ module Days
   ) where
 
 import qualified Days.Day01 as Day01
+import qualified Days.Day02 as Day02
 
 -- | A day's two parts, both taking the raw puzzle input as text.
 type Day = (String -> String, String -> String)
@@ -12,4 +13,5 @@ type Day = (String -> String, String -> String)
 solutions :: [(Int, Day)]
 solutions =
   [ (1, (Day01.part1, Day01.part2))
+  , (2, (Day02.part1, Day02.part2))
   ]

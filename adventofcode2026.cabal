@@ -8,6 +8,8 @@ common common-settings
     ghc-options:      -Wall -Wcompat -Wincomplete-record-updates
                       -Wincomplete-uni-patterns -Wmissing-export-lists
     build-depends:    base >=4.17 && <5
+                    , containers
+                    , utility-ht
 
 library
     import:           common-settings
@@ -15,6 +17,7 @@ library
     hs-source-dirs:   src
     exposed-modules:  Days
                     , Days.Day01
+                    , Days.Day02
     other-modules:    Paths_adventofcode2026
 
     -- To add a new day, create src/Days/DayNN.hs exporting
