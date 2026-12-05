@@ -5,10 +5,13 @@ module Days.Day03
   , part2
   ) where
 
+import Data.Set (Set, fromList, member)
+import qualified Data.Set as Set
+
 type Tree = (Int, Int)
 
-parseInput :: String -> [Tree]
-parseInput input = map (\(_, x, y) -> (x, y)) onlyHashtag
+parseInput :: String -> Set Tree
+parseInput input = fromList $ map (\(_, x, y) -> (x, y)) onlyHashtag
   where allCharacters = columns (rows input)
         onlyHashtag = filter (\(c, _, _) -> c == '#') allCharacters
 
@@ -23,21 +26,34 @@ columns xs = concatMap indexInside columnsIndexed
         indexInside (ys, i) = map (\(c, x) -> (c, x, i)) ys
 
 -- | For all other trees on the same row, return a bool if a square can be made from the coordinate list
-checkForSquare :: Tree -> [Tree] -> [Bool]
-checkForSquare x xs = map (check x) (filter (\(_, t2y) -> snd x == t2y) xs)
-  where bottomLeft  (tx, ty)  d       = (tx, ty + d)     `elem` xs
-        bottomRight (tx, ty)  d       = (tx + d, ty + d) `elem` xs
+checkForSquare :: Tree -> Set Tree -> [Bool]
+checkForSquare x xs = map (check x) (Set.toList (Set.filter (\(_, t2y) -> snd x == t2y) xs))
+  where bottomLeft  (tx, ty)  d       = member (tx, ty + d)     xs
+        bottomRight (tx, ty)  d       = member (tx + d, ty + d) xs
         distance    (t1x, _) (t2x, _) = t2x - t1x
         check t1 t2 = bottomLeft  t1 (distance t1 t2) &&
                       bottomRight t1 (distance t1 t2)
 
+checkRotatedSquares :: Tree -> Set Tree -> [Bool]
+checkRotatedSquares t xs = map (check t) (possiblePoints t)
+  where possiblePoints (t2x, t2y) = [p | x <- [2 .. 143], y <- [-143..0],
+                                    let p = (t2x + x - 1, t2y + y),
+                                    member p xs]
+        distance (t1x, t1y) (t2x, t2y) = (t2x - t1x, t2y - t1y)
+        bottomLeft  (tx, ty) (dx, dy)  = member (tx - dy, ty + dx) xs
+        bottomRight (tx, ty) (dx, dy)  = member (tx + dx - dy, ty + dx + dy) xs
+        check t1 t2 = bottomLeft  t1 (distance t1 t2) &&
+                      bottomRight t1 (distance t1 t2)
+
 -- | Giant bool array of all squares tried and their result
-checkAllSquares :: [Tree] -> [Bool]
-checkAllSquares []     = []
-checkAllSquares (x:xs) = checkForSquare x xs ++ checkAllSquares xs
+checkAllSquares :: Set Tree -> [Bool]
+checkAllSquares xs = Set.foldr (\x acc -> checkForSquare x (Set.delete x xs) ++ acc) [] xs
+
+checkAllRotatedSquares :: Set Tree -> [Bool]
+checkAllRotatedSquares xs = Set.foldr (\x acc -> checkRotatedSquares x (Set.delete x xs) ++ acc) [] xs
 
 part1 :: String -> String
 part1 input = show $ sum $ map fromEnum $ checkAllSquares $ parseInput input
 
 part2 :: String -> String
-part2 _ = "not implemented"
+part2 input = show $ sum $ map fromEnum $ checkAllRotatedSquares $ parseInput input
