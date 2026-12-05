@@ -19,6 +19,7 @@ library
                     , Days.Day01
                     , Days.Day02
                     , Days.Day03
+                    , Days.Day04
     other-modules:    Paths_adventofcode2026
 
     -- To add a new day, create src/Days/DayNN.hs exporting

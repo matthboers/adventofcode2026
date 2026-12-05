@@ -31,19 +31,20 @@ checkForSquare x xs = map (check x) (Set.toList (Set.filter (\(_, t2y) -> snd x 
   where bottomLeft  (tx, ty)  d       = member (tx, ty + d)     xs
         bottomRight (tx, ty)  d       = member (tx + d, ty + d) xs
         distance    (t1x, _) (t2x, _) = t2x - t1x
-        check t1 t2 = bottomLeft  t1 (distance t1 t2) &&
-                      bottomRight t1 (distance t1 t2)
+        check t1 t2 = let d = distance t1 t2
+                      in bottomLeft t1 d && bottomRight t1 d
 
+-- | Check all squares above and to the right of the current tree. With the way the list is traversed this guarantees all squares are checked.
 checkRotatedSquares :: Tree -> Set Tree -> [Bool]
 checkRotatedSquares t xs = map (check t) (possiblePoints t)
-  where possiblePoints (t2x, t2y) = [p | x <- [2 .. 143], y <- [-143..0],
-                                    let p = (t2x + x - 1, t2y + y),
+  where possiblePoints (t2x, t2y) = [p | x <- [1 .. 143], y <- [-143..0],
+                                    let p = (t2x + x, t2y + y),
                                     member p xs]
         distance (t1x, t1y) (t2x, t2y) = (t2x - t1x, t2y - t1y)
         bottomLeft  (tx, ty) (dx, dy)  = member (tx - dy, ty + dx) xs
         bottomRight (tx, ty) (dx, dy)  = member (tx + dx - dy, ty + dx + dy) xs
-        check t1 t2 = bottomLeft  t1 (distance t1 t2) &&
-                      bottomRight t1 (distance t1 t2)
+        check t1 t2 = let d = distance t1 t2
+                      in bottomLeft t1 d && bottomRight t1 d
 
 -- | Giant bool array of all squares tried and their result
 checkAllSquares :: Set Tree -> [Bool]
