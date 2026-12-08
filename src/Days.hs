@@ -9,6 +9,7 @@ import qualified Days.Day03 as Day03
 import qualified Days.Day04 as Day04
 import qualified Days.Day05 as Day05
 import qualified Days.Day07 as Day07
+import qualified Days.Day08 as Day08
 
 -- | A day's two parts, both taking the raw puzzle input as text.
 type Day = (String -> String, String -> String)
@@ -22,4 +23,5 @@ solutions =
   , (4, (Day04.part1, Day04.part2))
   , (5, (Day05.part1, Day05.part2))
   , (7, (Day07.part1, Day07.part2))
+  , (8, (Day08.part1, Day08.part2))
   ]

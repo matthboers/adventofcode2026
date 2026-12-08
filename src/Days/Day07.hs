@@ -3,8 +3,6 @@ module Days.Day07
   , part2
   ) where
 
-import           Data.Map   (Map, fromList)
-import           Data.Map   as Map (lookup)
 import           Data.Maybe (fromMaybe)
 
 type Coordinate = (Int, Int)
@@ -32,28 +30,29 @@ getCoordinate (From (x, y) c) = let (cx, cy) = getCoordinate c
 --     C is between A and B
 parseLine :: String -> (String, Either Waypoint IncompleteWaypoint)
 parseLine input = case words input of
-                    [name, _, "at", coords] -> (name, Left $ At (parseCoord coords) )
-                    [name, _, coords, "from", target] -> (name, Right $ FromFunc target (From (parseCoord coords)) )
-                    [name, _, "between", target1, "and", target2] -> (name, Right $ BetweenFunc target1 target2 Between )
-                    _ -> undefined
+                  [name, _, "at", coords]             -> (name, Left  $                   At   (parseCoord coords) )
+                  [name, _, coords, "from", t]        -> (name, Right $ FromFunc t       (From (parseCoord coords)) )
+                  [name, _, "between", t1, "and", t2] -> (name, Right $ BetweenFunc t1 t2 Between )
+                  _ -> undefined
 
 parseCoord :: String -> Coordinate
 parseCoord s = let (x, y) = break (== ',') s
-               in (readNum x, readNum (tail y))
-  where
-    readNum ('+':rest) = read rest
-    readNum str        = read str
-
-parseInput :: String -> Map String (Either Waypoint IncompleteWaypoint)
-parseInput input = fromList $ map parseLine (lines input)
+               in (readNum x, readNum (drop 1 y))
+               where
+                readNum ('+':rest) = read rest
+                readNum str        = read str
 
 
-solveForWaypoint :: String -> Map String (Either Waypoint IncompleteWaypoint) -> Waypoint
-solveForWaypoint name points = doWorkWithItemFromMap $ fromMaybe undefined (Map.lookup name points)
+parseInput :: String -> [ (String, Either Waypoint IncompleteWaypoint )]
+parseInput input = map parseLine (lines input)
+
+
+solveForWaypoint :: String -> [ (String, Either Waypoint IncompleteWaypoint) ] -> Waypoint
+solveForWaypoint name points = doWorkWithItemFromMap $ fromMaybe (error ("Key " ++ name ++ " not in list")) (lookup name points)
   where
     doWorkWithItemFromMap (Left c) = c
     doWorkWithItemFromMap (Right (BetweenFunc t1 t2 f)) = f (solveForWaypoint t1 points) (solveForWaypoint t2 points)
-    doWorkWithItemFromMap (Right (FromFunc t f)) = f (solveForWaypoint t points)
+    doWorkWithItemFromMap (Right (FromFunc t f))        = f (solveForWaypoint t points)
 
 part1 :: String -> String
 part1 input = show $ getCoordinate $ solveForWaypoint "SHOVEL" (parseInput input)
