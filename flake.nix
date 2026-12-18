@@ -30,6 +30,19 @@
             haskell-language-server
           ];
           withHoogle = true;
+
+          # Declared on the devShell itself, as vscode-nix-devshell expects:
+          # the shell turns the list into a space-separated vscodeExtensions
+          # env var, and the JSON string into a vscodeSettings env var. Entries
+          # mix Nix-built extensions with Marketplace IDs.
+          vscodeExtensions = [
+            pkgs.vscode-extensions.haskell.haskell
+            "justusadam.language-haskell"
+          ];
+
+          vscodeSettings = builtins.toJSON {
+            "haskell.manageHLS" = "PATH";
+          };
         };
       }
     );
